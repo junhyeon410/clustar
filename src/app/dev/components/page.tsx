@@ -11,6 +11,8 @@ import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { RailItem } from "@/components/composite/RailItem";
 import { TagTreeItem } from "@/components/composite/TagTreeItem";
+import { MemoChip } from "@/components/ai/MemoChip";
+import { PromptInputDemo } from "./PromptInputDemo";
 import { SegmentedControlDemo } from "./SegmentedControlDemo";
 import { Icon, iconNames } from "@/components/icons/Icon";
 import { DevNav } from "../DevNav";
@@ -262,6 +264,33 @@ export default function ComponentsPage() {
               )),
             )}
             <MemoListItem preview={"제목 없는 메모는 첫 줄이 제목\n두 번째 줄부터 미리보기"} date="12.08" />
+          </div>
+        </Section>
+
+        <Section title="MemoChip">
+          <div className="flex gap-8">
+            <MemoChip label="6차 세미나" />
+            <MemoChip label="제목이 아주 긴 메모는 120에서 말줄임" />
+            <MemoChip label="6차 세미나" isRemovable={false} />
+          </div>
+        </Section>
+
+        <Section title="PromptInput · FormatOptionGroup">
+          <p className="text-body-md text-text-secondary">
+            입력·칩 빼기·형식 선택을 직접 해 볼 수 있음. 왼쪽 위부터 empty, no-memo, ready,
+            overflow, limit, generating
+          </p>
+          <div className="grid grid-cols-2 gap-16">
+            <PromptInputDemo memoCount={0} />
+            <PromptInputDemo memoCount={0} initialValue="기획 경선 관련 부분만 뽑아 요약해 줘" />
+            <PromptInputDemo memoCount={2} initialValue="두 메모에서 공통으로 나온 문제만 정리해 줘" />
+            <PromptInputDemo memoCount={5} initialValue="메모별 핵심 주장만 표로 비교해 줘" />
+            <PromptInputDemo memoCount={10} initialValue="메모별 핵심 주장만 표로 비교해 줘" />
+            <PromptInputDemo
+              memoCount={2}
+              initialValue="두 메모에서 공통으로 나온 문제만 정리해 줘"
+              state="generating"
+            />
           </div>
         </Section>
 
