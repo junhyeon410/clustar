@@ -1,7 +1,16 @@
 // 개발용 컴포넌트 카탈로그 (화면 ID 없음)
 import type { ReactNode } from "react";
+import { Button } from "@/components/base/Button";
+import { IconButton } from "@/components/base/IconButton";
 import { Icon, iconNames } from "@/components/icons/Icon";
+import { DevNav } from "../DevNav";
 import { ThemeToggle } from "../ThemeToggle";
+
+const buttonVariants = ["primary", "secondary", "ghost", "danger"] as const;
+const buttonStates = ["default", "disabled", "loading"] as const;
+const iconButtonVariants = ["ghost", "subtle"] as const;
+const iconButtonSizes = ["sm", "md", "lg"] as const;
+const iconButtonStates = ["default", "selected", "disabled"] as const;
 
 const iconSizes = [24, 20, 16] as const;
 
@@ -30,8 +39,73 @@ export default function ComponentsPage() {
       <div className="mx-auto flex max-w-[1080px] flex-col gap-48 px-32 py-40">
         <header className="flex items-center justify-between">
           <h1 className="text-title-xl">컴포넌트</h1>
-          <ThemeToggle />
+          <div className="flex items-center gap-12">
+            <DevNav />
+            <ThemeToggle />
+          </div>
         </header>
+
+        <Section title="Button">
+          <p className="text-body-md text-text-secondary">
+            hover·pressed는 마우스로, 포커스 링은 Tab으로 확인
+          </p>
+          <div className="grid grid-cols-[96px_repeat(4,1fr)] items-center gap-x-16 gap-y-12">
+            <span />
+            {[...buttonStates, "아이콘 없음"].map((state) => (
+              <span key={state} className="text-label-sm text-text-tertiary">
+                {state}
+              </span>
+            ))}
+            {buttonVariants.flatMap((variant) =>
+              (["sm", "md"] as const).map((size) => (
+                <div key={`${variant}-${size}`} className="contents">
+                  <span className="text-label-sm text-text-tertiary">
+                    {variant} / {size}
+                  </span>
+                  {buttonStates.map((state) => (
+                    <div key={state}>
+                      <Button label="버튼" variant={variant} size={size} state={state} />
+                    </div>
+                  ))}
+                  <div>
+                    <Button label="버튼" variant={variant} size={size} hasIcon={false} />
+                  </div>
+                </div>
+              )),
+            )}
+          </div>
+        </Section>
+
+        <Section title="IconButton">
+          <div className="grid grid-cols-[96px_repeat(3,1fr)] items-center gap-x-16 gap-y-12">
+            <span />
+            {iconButtonStates.map((state) => (
+              <span key={state} className="text-label-sm text-text-tertiary">
+                {state}
+              </span>
+            ))}
+            {iconButtonVariants.flatMap((variant) =>
+              iconButtonSizes.map((size) => (
+                <div key={`${variant}-${size}`} className="contents">
+                  <span className="text-label-sm text-text-tertiary">
+                    {variant} / {size}
+                  </span>
+                  {iconButtonStates.map((state) => (
+                    <div key={state}>
+                      <IconButton
+                        icon="more"
+                        aria-label="더보기"
+                        variant={variant}
+                        size={size}
+                        state={state}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )),
+            )}
+          </div>
+        </Section>
 
         <Section title={`Icon (${iconNames.length})`}>
           <div className="grid grid-cols-6 gap-8">

@@ -1,5 +1,6 @@
 // 개발용 토큰 카탈로그 (화면 ID 없음)
 import type { ReactNode } from "react";
+import { DevNav } from "../DevNav";
 import { ThemeToggle } from "../ThemeToggle";
 
 const colorGroups: { title: string; names: string[] }[] = [
@@ -139,7 +140,10 @@ export default function TokensPage() {
       <div className="mx-auto flex max-w-[1080px] flex-col gap-48 px-32 py-40">
         <header className="flex items-center justify-between">
           <h1 className="text-title-xl">토큰</h1>
-          <ThemeToggle />
+          <div className="flex items-center gap-12">
+            <DevNav />
+            <ThemeToggle />
+          </div>
         </header>
 
         {colorGroups.map((group) => (
