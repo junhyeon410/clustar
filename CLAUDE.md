@@ -11,7 +11,7 @@ shadcn/ui는 쓰지 않는다. shadcn 명령어나 shadcn 스타일 코드를 �
 피그마 파일 키: Lu1cqv0jmyPlbaHR6jxKbQ (Figma MCP 연결됨)
 
 ## 현재 단계
-2. 디자인 토큰  (플랜: docs/plan.md)
+3. 컴포넌트  (플랜: docs/plan.md)
 
 ## 이름 규칙 (피그마와 1:1)
 - 피그마 컴포넌트 이름 = React 컴포넌트 이름 (PascalCase). 약어는 한 단어: AiResultCard
