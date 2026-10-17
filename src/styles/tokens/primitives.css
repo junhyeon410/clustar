@@ -1,0 +1,150 @@
+/*
+ * Primitive 컬러 토큰 — docs/design/컬러 토큰.md
+ * 원색 값만 가진다. 화면에 직접 쓰지 않고 semantic.css에서만 참조한다.
+ * Tailwind @theme에 넣지 않아서 유틸리티 클래스가 생기지 않는다.
+ */
+
+:root {
+  /* Neutral */
+  --neutral-0: #ffffff;
+  --neutral-5: #f7f7f8;
+  --neutral-10: #eff0f1;
+  --neutral-20: #dfe0e2;
+  --neutral-30: #cacbcd;
+  --neutral-40: #a7a9ac;
+  --neutral-50: #8d8f93;
+  --neutral-60: #6d7073;
+  --neutral-70: #55575b;
+  --neutral-80: #3b3d40;
+  --neutral-85: #2f3134;
+  --neutral-88: #27292c;
+  --neutral-90: #232426;
+  --neutral-92: #1e1f22;
+  --neutral-95: #141517;
+  --neutral-100: #0c0d0e;
+
+  /* Neutral alpha — dark: #141517 기반, light: #FFFFFF 기반 */
+  --neutral-alpha-dark-4: color-mix(in srgb, #141517 4%, transparent);
+  --neutral-alpha-dark-8: color-mix(in srgb, #141517 8%, transparent);
+  --neutral-alpha-dark-12: color-mix(in srgb, #141517 12%, transparent);
+  --neutral-alpha-dark-20: color-mix(in srgb, #141517 20%, transparent);
+  --neutral-alpha-dark-40: color-mix(in srgb, #141517 40%, transparent);
+  --neutral-alpha-dark-64: color-mix(in srgb, #141517 64%, transparent);
+  --neutral-alpha-light-4: color-mix(in srgb, #ffffff 4%, transparent);
+  --neutral-alpha-light-8: color-mix(in srgb, #ffffff 8%, transparent);
+  --neutral-alpha-light-12: color-mix(in srgb, #ffffff 12%, transparent);
+  --neutral-alpha-light-20: color-mix(in srgb, #ffffff 20%, transparent);
+  --neutral-alpha-light-40: color-mix(in srgb, #ffffff 40%, transparent);
+  --neutral-alpha-light-64: color-mix(in srgb, #ffffff 64%, transparent);
+
+  /* Blue (브랜드, 키 컬러 blue-50) */
+  --blue-5: #f3f6ff;
+  --blue-10: #e6edff;
+  --blue-20: #cfdbfe;
+  --blue-30: #a8bcfe;
+  --blue-40: #6f8afd;
+  --blue-50: #4453ff;
+  --blue-60: #3745d7;
+  --blue-70: #2a35a8;
+  --blue-80: #1f297c;
+  --blue-90: #151d57;
+  --blue-95: #0e143e;
+  --blue-alpha-8: color-mix(in srgb, #4453ff 8%, transparent);
+  --blue-alpha-12: color-mix(in srgb, #4453ff 12%, transparent);
+  --blue-alpha-20: color-mix(in srgb, #4453ff 20%, transparent);
+  --blue-alpha-32: color-mix(in srgb, #4453ff 32%, transparent);
+
+  /* Red (오류) */
+  --red-5: #fff5f4;
+  --red-10: #ffe9e7;
+  --red-30: #fea49a;
+  --red-40: #fd665c;
+  --red-50: #fc2b2e;
+  --red-60: #d90c1b;
+  --red-70: #af0713;
+  --red-80: #8c050f;
+  --red-alpha-12: color-mix(in srgb, #fc2b2e 12%, transparent);
+  --red-alpha-20: color-mix(in srgb, #fc2b2e 20%, transparent);
+
+  /* Amber (경고) */
+  --amber-5: #fff6ea;
+  --amber-10: #ffebd2;
+  --amber-30: #feb645;
+  --amber-40: #e59c10;
+  --amber-50: #c6870c;
+  --amber-60: #936306;
+  --amber-70: #764e03;
+  --amber-alpha-12: color-mix(in srgb, #c6870c 12%, transparent);
+  --amber-alpha-20: color-mix(in srgb, #c6870c 20%, transparent);
+
+  /* Tag — alpha-20은 50 단계 색의 20% 투명값 */
+  --tag-rose-10: #ffeaeb;
+  --tag-rose-30: #feafb4;
+  --tag-rose-40: #f08791;
+  --tag-rose-50: #c87078;
+  --tag-rose-70: #82474c;
+  --tag-rose-alpha-20: color-mix(in srgb, #c87078 20%, transparent);
+
+  --tag-orange-10: #feece3;
+  --tag-orange-30: #f9b691;
+  --tag-orange-40: #eb915d;
+  --tag-orange-50: #c4784c;
+  --tag-orange-70: #7f4c2f;
+  --tag-orange-alpha-20: color-mix(in srgb, #c4784c 20%, transparent);
+
+  --tag-amber-10: #f7efe0;
+  --tag-amber-30: #e3c380;
+  --tag-amber-40: #d0a43d;
+  --tag-amber-50: #ad8831;
+  --tag-amber-70: #70571c;
+  --tag-amber-alpha-20: color-mix(in srgb, #ad8831 20%, transparent);
+
+  --tag-lime-10: #ecf3e3;
+  --tag-lime-30: #b9d28f;
+  --tag-lime-40: #98b95a;
+  --tag-lime-50: #7e9949;
+  --tag-lime-70: #50632d;
+  --tag-lime-alpha-20: color-mix(in srgb, #7e9949 20%, transparent);
+
+  --tag-green-10: #e5f5ea;
+  --tag-green-30: #96daad;
+  --tag-green-40: #60c287;
+  --tag-green-50: #4fa26f;
+  --tag-green-70: #306846;
+  --tag-green-alpha-20: color-mix(in srgb, #4fa26f 20%, transparent);
+
+  --tag-teal-10: #e0f5f3;
+  --tag-teal-30: #79dbd5;
+  --tag-teal-40: #00c4bd;
+  --tag-teal-50: #00a39d;
+  --tag-teal-70: #006965;
+  --tag-teal-alpha-20: color-mix(in srgb, #00a39d 20%, transparent);
+
+  --tag-cyan-10: #e0f4fb;
+  --tag-cyan-30: #7dd6f1;
+  --tag-cyan-40: #25bde2;
+  --tag-cyan-50: #1d9dbc;
+  --tag-cyan-70: #0e657a;
+  --tag-cyan-alpha-20: color-mix(in srgb, #1d9dbc 20%, transparent);
+
+  --tag-sky-10: #e4f2fe;
+  --tag-sky-30: #90cfff;
+  --tag-sky-40: #58b4f4;
+  --tag-sky-50: #4895cc;
+  --tag-sky-70: #2c6085;
+  --tag-sky-alpha-20: color-mix(in srgb, #4895cc 20%, transparent);
+
+  --tag-violet-10: #f3edfd;
+  --tag-violet-30: #d5b8f8;
+  --tag-violet-40: #be95eb;
+  --tag-violet-50: #9d7bc4;
+  --tag-violet-70: #654e80;
+  --tag-violet-alpha-20: color-mix(in srgb, #9d7bc4 20%, transparent);
+
+  --tag-magenta-10: #fbebf5;
+  --tag-magenta-30: #f1b0da;
+  --tag-magenta-40: #e08ac4;
+  --tag-magenta-50: #bb72a3;
+  --tag-magenta-70: #794869;
+  --tag-magenta-alpha-20: color-mix(in srgb, #bb72a3 20%, transparent);
+}

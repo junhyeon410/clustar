@@ -1,0 +1,200 @@
+/*
+ * Semantic 컬러 토큰 — docs/design/컬러 토큰.md
+ * 이름: --color- + `카테고리/역할`의 슬래시를 하이픈으로 (bg/canvas → --color-bg-canvas)
+ * 라이트 값은 @theme, 다크 값은 .dark. 값은 primitives.css를 참조한다.
+ * @theme inline을 쓰지 않는다. inline이면 값이 클래스에 박혀서 .dark 덮어쓰기가 안 먹는다.
+ */
+
+@theme {
+  /* Tailwind 기본 팔레트 제거 (white·black 포함). transparent·current·inherit는 내장이라 남는다 */
+  --color-*: initial;
+
+  /* 기본 그림자 제거. 크기는 피그마 이펙트 값 확인 후 --shadow-elevated 등으로 추가 */
+  --shadow-*: initial;
+
+  /* Background */
+  --color-bg-canvas: var(--neutral-0);
+  --color-bg-subtle: var(--neutral-5);
+  --color-bg-muted: var(--neutral-10);
+  --color-bg-elevated: var(--neutral-0);
+  --color-bg-inverse: var(--neutral-80);
+  --color-bg-hover: var(--neutral-alpha-dark-4);
+  --color-bg-pressed: var(--neutral-alpha-dark-8);
+  --color-bg-selected: var(--neutral-alpha-dark-8);
+  --color-bg-overlay: var(--neutral-alpha-dark-40);
+  --color-bg-brand: var(--blue-50);
+  --color-bg-brand-hover: var(--blue-60);
+  --color-bg-brand-pressed: var(--blue-70);
+  --color-bg-brand-subtle: var(--blue-10);
+  --color-bg-danger: var(--red-60);
+  --color-bg-danger-hover: var(--red-70);
+  --color-bg-danger-pressed: var(--red-80);
+  --color-bg-danger-subtle: var(--red-10);
+  --color-bg-warning-subtle: var(--amber-10);
+  --color-bg-highlight: var(--blue-20);
+  --color-bg-highlight-active: var(--blue-30);
+  --color-bg-text-selection: var(--blue-alpha-20);
+
+  /* Text */
+  --color-text-primary: var(--neutral-90);
+  --color-text-secondary: var(--neutral-70);
+  --color-text-tertiary: var(--neutral-60);
+  --color-text-disabled: var(--neutral-40);
+  --color-text-inverse: var(--neutral-0);
+  --color-text-on-brand: var(--neutral-0);
+  --color-text-brand: var(--blue-50);
+  --color-text-danger: var(--red-70);
+  --color-text-warning: var(--amber-70);
+
+  /* Border */
+  --color-border-subtle: var(--neutral-10);
+  --color-border-default: var(--neutral-20);
+  --color-border-strong: var(--neutral-30);
+  --color-border-focus: var(--blue-40);
+  --color-border-brand: var(--blue-50);
+  --color-border-brand-subtle: var(--blue-30);
+  --color-border-danger: var(--red-50);
+  --color-border-warning: var(--amber-40);
+
+  /* Icon */
+  --color-icon-primary: var(--neutral-80);
+  --color-icon-secondary: var(--neutral-60);
+  --color-icon-disabled: var(--neutral-40);
+  --color-icon-inverse: var(--neutral-0);
+  --color-icon-brand: var(--blue-50);
+  --color-icon-danger: var(--red-60);
+  --color-icon-warning: var(--amber-50);
+
+  /* Tag — 라이트: bg 10 / text 70 / dot 50 */
+  --color-tag-rose-bg: var(--tag-rose-10);
+  --color-tag-rose-text: var(--tag-rose-70);
+  --color-tag-rose-dot: var(--tag-rose-50);
+  --color-tag-orange-bg: var(--tag-orange-10);
+  --color-tag-orange-text: var(--tag-orange-70);
+  --color-tag-orange-dot: var(--tag-orange-50);
+  --color-tag-amber-bg: var(--tag-amber-10);
+  --color-tag-amber-text: var(--tag-amber-70);
+  --color-tag-amber-dot: var(--tag-amber-50);
+  --color-tag-lime-bg: var(--tag-lime-10);
+  --color-tag-lime-text: var(--tag-lime-70);
+  --color-tag-lime-dot: var(--tag-lime-50);
+  --color-tag-green-bg: var(--tag-green-10);
+  --color-tag-green-text: var(--tag-green-70);
+  --color-tag-green-dot: var(--tag-green-50);
+  --color-tag-teal-bg: var(--tag-teal-10);
+  --color-tag-teal-text: var(--tag-teal-70);
+  --color-tag-teal-dot: var(--tag-teal-50);
+  --color-tag-cyan-bg: var(--tag-cyan-10);
+  --color-tag-cyan-text: var(--tag-cyan-70);
+  --color-tag-cyan-dot: var(--tag-cyan-50);
+  --color-tag-sky-bg: var(--tag-sky-10);
+  --color-tag-sky-text: var(--tag-sky-70);
+  --color-tag-sky-dot: var(--tag-sky-50);
+  --color-tag-violet-bg: var(--tag-violet-10);
+  --color-tag-violet-text: var(--tag-violet-70);
+  --color-tag-violet-dot: var(--tag-violet-50);
+  --color-tag-magenta-bg: var(--tag-magenta-10);
+  --color-tag-magenta-text: var(--tag-magenta-70);
+  --color-tag-magenta-dot: var(--tag-magenta-50);
+  --color-tag-default-bg: var(--neutral-10);
+  --color-tag-default-text: var(--neutral-70);
+  --color-tag-default-dot: var(--neutral-50);
+}
+
+/* Shadow — 클래스를 만들지 않으려고 @theme 밖에 둔다 */
+:root {
+  --shadow-color: var(--neutral-alpha-dark-12);
+}
+
+.dark {
+  /* Background */
+  --color-bg-canvas: var(--neutral-90);
+  --color-bg-subtle: var(--neutral-92);
+  --color-bg-muted: var(--neutral-88);
+  --color-bg-elevated: var(--neutral-85);
+  --color-bg-inverse: var(--neutral-5);
+  --color-bg-hover: var(--neutral-alpha-light-8);
+  --color-bg-pressed: var(--neutral-alpha-light-12);
+  --color-bg-selected: var(--neutral-alpha-light-12);
+  --color-bg-overlay: var(--neutral-alpha-dark-64);
+  --color-bg-brand: var(--blue-50);
+  --color-bg-brand-hover: var(--blue-60);
+  --color-bg-brand-pressed: var(--blue-70);
+  --color-bg-brand-subtle: var(--blue-alpha-20);
+  --color-bg-danger: var(--red-60);
+  --color-bg-danger-hover: var(--red-70);
+  --color-bg-danger-pressed: var(--red-80);
+  --color-bg-danger-subtle: var(--red-alpha-20);
+  --color-bg-warning-subtle: var(--amber-alpha-20);
+  --color-bg-highlight: var(--blue-80);
+  --color-bg-highlight-active: var(--blue-70);
+  --color-bg-text-selection: var(--blue-alpha-32);
+
+  /* Text */
+  --color-text-primary: var(--neutral-10);
+  --color-text-secondary: var(--neutral-30);
+  --color-text-tertiary: var(--neutral-40);
+  --color-text-disabled: var(--neutral-70);
+  --color-text-inverse: var(--neutral-90);
+  --color-text-on-brand: var(--neutral-0);
+  --color-text-brand: var(--blue-40);
+  --color-text-danger: var(--red-40);
+  --color-text-warning: var(--amber-30);
+
+  /* Border */
+  --color-border-subtle: var(--neutral-85);
+  --color-border-default: var(--neutral-80);
+  --color-border-strong: var(--neutral-70);
+  --color-border-focus: var(--blue-40);
+  --color-border-brand: var(--blue-40);
+  --color-border-brand-subtle: var(--blue-70);
+  --color-border-danger: var(--red-40);
+  --color-border-warning: var(--amber-40);
+
+  /* Icon */
+  --color-icon-primary: var(--neutral-20);
+  --color-icon-secondary: var(--neutral-40);
+  --color-icon-disabled: var(--neutral-70);
+  --color-icon-inverse: var(--neutral-90);
+  --color-icon-brand: var(--blue-40);
+  --color-icon-danger: var(--red-40);
+  --color-icon-warning: var(--amber-40);
+
+  /* Shadow */
+  --shadow-color: var(--neutral-alpha-dark-40);
+
+  /* Tag — 다크: bg alpha-20 / text 30 / dot 40 */
+  --color-tag-rose-bg: var(--tag-rose-alpha-20);
+  --color-tag-rose-text: var(--tag-rose-30);
+  --color-tag-rose-dot: var(--tag-rose-40);
+  --color-tag-orange-bg: var(--tag-orange-alpha-20);
+  --color-tag-orange-text: var(--tag-orange-30);
+  --color-tag-orange-dot: var(--tag-orange-40);
+  --color-tag-amber-bg: var(--tag-amber-alpha-20);
+  --color-tag-amber-text: var(--tag-amber-30);
+  --color-tag-amber-dot: var(--tag-amber-40);
+  --color-tag-lime-bg: var(--tag-lime-alpha-20);
+  --color-tag-lime-text: var(--tag-lime-30);
+  --color-tag-lime-dot: var(--tag-lime-40);
+  --color-tag-green-bg: var(--tag-green-alpha-20);
+  --color-tag-green-text: var(--tag-green-30);
+  --color-tag-green-dot: var(--tag-green-40);
+  --color-tag-teal-bg: var(--tag-teal-alpha-20);
+  --color-tag-teal-text: var(--tag-teal-30);
+  --color-tag-teal-dot: var(--tag-teal-40);
+  --color-tag-cyan-bg: var(--tag-cyan-alpha-20);
+  --color-tag-cyan-text: var(--tag-cyan-30);
+  --color-tag-cyan-dot: var(--tag-cyan-40);
+  --color-tag-sky-bg: var(--tag-sky-alpha-20);
+  --color-tag-sky-text: var(--tag-sky-30);
+  --color-tag-sky-dot: var(--tag-sky-40);
+  --color-tag-violet-bg: var(--tag-violet-alpha-20);
+  --color-tag-violet-text: var(--tag-violet-30);
+  --color-tag-violet-dot: var(--tag-violet-40);
+  --color-tag-magenta-bg: var(--tag-magenta-alpha-20);
+  --color-tag-magenta-text: var(--tag-magenta-30);
+  --color-tag-magenta-dot: var(--tag-magenta-40);
+  --color-tag-default-bg: var(--neutral-alpha-light-8);
+  --color-tag-default-text: var(--neutral-30);
+  --color-tag-default-dot: var(--neutral-50);
+}

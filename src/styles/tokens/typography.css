@@ -1,0 +1,90 @@
+/*
+ * 타이포 토큰 — docs/design/타이포 토큰.md
+ * 텍스트 스타일 13개를 --text-*로 둔다. `역할/크기` → --text-역할-크기 (body/lg → --text-body-lg)
+ * 자간은 피그마 %를 em으로 옮겼다 (-3% → -0.03em).
+ */
+
+@theme {
+  /* Tailwind 기본 글자 크기 제거 */
+  --text-*: initial;
+
+  /* Display — 랜딩 전용 */
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 72px;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl--letter-spacing: -0.03em;
+
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.03em;
+
+  --text-display-md: 40px;
+  --text-display-md--line-height: 48px;
+  --text-display-md--font-weight: 700;
+  --text-display-md--letter-spacing: -0.03em;
+
+  --text-display-sm: 32px;
+  --text-display-sm--line-height: 40px;
+  --text-display-sm--font-weight: 700;
+  --text-display-sm--letter-spacing: -0.02em;
+
+  /* Title */
+  --text-title-xl: 24px;
+  --text-title-xl--line-height: 32px;
+  --text-title-xl--font-weight: 600;
+  --text-title-xl--letter-spacing: -0.02em;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--font-weight: 600;
+  --text-title-lg--letter-spacing: -0.02em;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-title-md--letter-spacing: -0.01em;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--font-weight: 600;
+  --text-title-sm--letter-spacing: -0.01em;
+
+  /* Body */
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+  --text-body-lg--letter-spacing: -0.01em;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--font-weight: 400;
+  --text-body-md--letter-spacing: -0.01em;
+
+  /* Label */
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 24px;
+  --text-label-lg--font-weight: 500;
+  --text-label-lg--letter-spacing: -0.01em;
+
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 500;
+  --text-label-md--letter-spacing: -0.01em;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 500;
+  --text-label-sm--letter-spacing: -0.01em;
+}
+
+/* 폰트 — --font-pretendard는 app/layout.tsx의 next/font가 <html>에 넣는다 */
+@theme inline {
+  --font-sans:
+    var(--font-pretendard), "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, system-ui, sans-serif;
+  /* D2Coding 웹폰트는 아직 프로젝트에 없어서 설치돼 있지 않으면 대체 폰트로 보인다 */
+  --font-mono:
+    D2Coding, "D2Coding ligature", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
