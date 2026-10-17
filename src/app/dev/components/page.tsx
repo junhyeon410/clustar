@@ -1,7 +1,13 @@
 // 개발용 컴포넌트 카탈로그 (화면 ID 없음)
 import type { ReactNode } from "react";
+import { Avatar } from "@/components/base/Avatar";
 import { Button } from "@/components/base/Button";
+import { CountBadge } from "@/components/base/CountBadge";
+import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
+import { TagChip, tagColors } from "@/components/base/TagChip";
+import { TextField } from "@/components/base/TextField";
+import { SegmentedControlDemo } from "./SegmentedControlDemo";
 import { Icon, iconNames } from "@/components/icons/Icon";
 import { DevNav } from "../DevNav";
 import { ThemeToggle } from "../ThemeToggle";
@@ -105,6 +111,92 @@ export default function ComponentsPage() {
               )),
             )}
           </div>
+        </Section>
+
+        <Section title="TextField">
+          <p className="text-body-md text-text-secondary">
+            hover·focus는 직접, filled는 입력해서 확인
+          </p>
+          <div className="grid grid-cols-[96px_repeat(3,1fr)] items-start gap-x-16 gap-y-16">
+            <span />
+            {(["default", "error", "disabled"] as const).map((state) => (
+              <span key={state} className="text-label-sm text-text-tertiary">
+                {state}
+              </span>
+            ))}
+            {(["default", "search"] as const).flatMap((variant) =>
+              [false, true].map((isFilled) => (
+                <div key={`${variant}-${isFilled}`} className="contents">
+                  <span className="text-label-sm text-text-tertiary">
+                    {variant} / {isFilled ? "filled" : "empty"}
+                  </span>
+                  {(["default", "error", "disabled"] as const).map((state) => (
+                    <TextField
+                      key={state}
+                      variant={variant}
+                      state={state}
+                      placeholder="내용을 입력하세요"
+                      defaultValue={isFilled ? "입력한 내용" : undefined}
+                      hasHelper
+                      helperText="도움말"
+                    />
+                  ))}
+                </div>
+              )),
+            )}
+          </div>
+        </Section>
+
+        <Section title="SegmentedControl">
+          <div className="flex flex-col gap-12">
+            <SegmentedControlDemo
+              items={[
+                { value: "tag", label: "태그" },
+                { value: "memo", label: "메모" },
+              ]}
+            />
+            <SegmentedControlDemo
+              items={[
+                { value: "all", label: "전체" },
+                { value: "tag", label: "태그" },
+                { value: "folder", label: "폴더" },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section title="TagChip">
+          <p className="text-body-md text-text-secondary">hover는 마우스로 확인</p>
+          <div className="grid w-fit grid-cols-2 gap-x-48 gap-y-8">
+            {tagColors.map((color) => (
+              <div key={color} className="contents">
+                <div className="flex items-center gap-8">
+                  <TagChip label={color} color={color} size="sm" />
+                  <TagChip label="태그" color={color} size="sm" isRemovable />
+                </div>
+                <div className="flex items-center gap-8">
+                  <TagChip label={color} color={color} size="md" />
+                  <TagChip label="태그" color={color} size="md" isRemovable />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="CountBadge · Avatar · Divider">
+          <div className="flex items-center gap-24">
+            <CountBadge count={3} />
+            <CountBadge count={12} />
+            <CountBadge count={120} />
+            <CountBadge count={3} variant="brand" />
+            <CountBadge count={120} variant="brand" />
+            <Divider direction="vertical" />
+            <Avatar initial="J" size="sm" />
+            <Avatar initial="J" size="md" />
+            <Avatar type="image" size="sm" />
+            <Avatar type="image" size="md" />
+          </div>
+          <Divider />
         </Section>
 
         <Section title={`Icon (${iconNames.length})`}>

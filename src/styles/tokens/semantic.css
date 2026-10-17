@@ -9,8 +9,10 @@
   /* Tailwind 기본 팔레트 제거 (white·black 포함). transparent·current·inherit는 내장이라 남는다 */
   --color-*: initial;
 
-  /* 기본 그림자 제거. 크기는 피그마 이펙트 값 확인 후 --shadow-elevated 등으로 추가 */
+  /* 기본 그림자 제거. 피그마 이펙트 값을 확인한 것만 추가한다 */
   --shadow-*: initial;
+  /* 면 위로 살짝 뜬 칸: SegmentedControl·FormatOptionButton의 선택 칸 (0 1px 1px shadow-color) */
+  --shadow-raised: 0 1px 1px var(--shadow-color);
 
   /* Background */
   --color-bg-canvas: var(--neutral-0);

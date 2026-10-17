@@ -28,7 +28,7 @@ shadcn/ui는 쓰지 않는다. shadcn 명령어나 shadcn 스타일 코드를 �
 - 글자는 텍스트 스타일 클래스만: text-title-xl, text-body-lg, text-label-md ... (display/*는 랜딩 전용)
 - 간격은 토큰 값만: 0 2 4 6 8 12 16 20 24 32 40 48 64. 클래스 숫자 = px (p-16 = 16px)
 - 라운드: rounded-sm(4) md(8) lg(12) xl(16) full. 안쪽 요소 라운드는 바깥보다 작거나 같게
-- 아이콘 크기는 16·20·24만. 색은 currentColor로 받고 부모에서 text-icon-* 로 칠한다
+- 아이콘 크기는 16·20·24만 (예외: TagChip 삭제 아이콘 12·14, 피그마 기준). 색은 currentColor로 받고 부모에서 text-icon-* 로 칠한다
 - 다크 모드는 <html class="dark">. 컴포넌트 안에서 dark: 접두사를 쓰지 않는다 (토큰이 알아서 바뀜)
 
 ## 컴포넌트 규칙
