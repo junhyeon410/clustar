@@ -7,7 +7,7 @@ import { IconSend } from "@/components/icons/IconSend";
 import { IconWarning } from "@/components/icons/IconWarning";
 import { cn } from "@/lib/utils";
 
-const MAX_MEMOS = 10;
+export const MAX_MEMOS = 10;
 
 // 피그마 PromptInput (401:5436). 피그마 state 중 empty·no-memo·ready·overflow·limit는
 // 담은 메모와 입력값으로 정해지고, 밖에서 정하는 건 generating(생성 중)뿐이다

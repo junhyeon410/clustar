@@ -13,6 +13,8 @@
   --shadow-*: initial;
   /* 면 위로 살짝 뜬 칸: SegmentedControl·FormatOptionButton의 선택 칸 (0 1px 1px shadow-color) */
   --shadow-raised: 0 1px 1px var(--shadow-color);
+  /* 마우스를 올린 카드: MemoCard hover (0 4px 6px shadow-color) */
+  --shadow-hover: 0 4px 6px var(--shadow-color);
 
   /* Background */
   --color-bg-canvas: var(--neutral-0);

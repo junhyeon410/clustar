@@ -14,7 +14,8 @@ export type Memo = {
   body: string;
   tagIds: string[];
   updatedAt: string; // ISO 날짜
-  hasImage: boolean;
+  fileCount: number;
+  imageCount: number;
 };
 
 export type User = {

@@ -7,6 +7,8 @@ import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
 import { TagChip, tagColors } from "@/components/base/TagChip";
 import { TextField } from "@/components/base/TextField";
+import { Checkbox } from "@/components/base/Checkbox";
+import { MemoCard } from "@/components/composite/MemoCard";
 import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { RailItem } from "@/components/composite/RailItem";
@@ -264,6 +266,69 @@ export default function ComponentsPage() {
               )),
             )}
             <MemoListItem preview={"제목 없는 메모는 첫 줄이 제목\n두 번째 줄부터 미리보기"} date="12.08" />
+            {(["default", "selected", "disabled"] as const).map((state) => (
+              <MemoListItem
+                key={`select-${state}`}
+                title={`선택 모드 / ${state}`}
+                preview="메모 본문 첫 부분이 두 줄까지 보이고, 넘치면 말줄임으로 잘린다."
+                date="12.08"
+                tags={[{ label: "태그", color: "sky" }]}
+                hasThumbnail={state === "selected"}
+                isSelectMode
+                state={state}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="MemoCard">
+          <p className="text-body-md text-text-secondary">
+            hover는 마우스로 확인. dragging·placeholder는 드래그를 붙일 때 추가
+          </p>
+          <div className="grid grid-cols-2 gap-12 bg-bg-subtle p-12">
+            {[false, true].flatMap((isSelectMode) =>
+              (["default", "selected"] as const).map((state) => (
+                <MemoCard
+                  key={`${isSelectMode}-${state}`}
+                  title={isSelectMode ? `선택 모드 / ${state}` : `메모 제목 / ${state}`}
+                  preview="메모 본문 첫 부분이 두 줄까지 보이고, 넘치면 말줄임으로 잘린다. 카드 높이를 맞추려고 항상 두 줄 자리를 차지한다."
+                  date="10.08"
+                  tags={[
+                    { label: "태그", color: "violet" },
+                    { label: "태그2", color: "amber" },
+                  ]}
+                  files={1}
+                  images={0}
+                  isSelectMode={isSelectMode}
+                  state={state}
+                />
+              )),
+            )}
+            <MemoCard preview="미리보기가 한 줄이어도 두 줄 자리를 차지" date="10.08" files={0} images={2} />
+            <MemoCard
+              title="선택 모드 / disabled (10개 참)"
+              preview="체크박스만 비활성"
+              date="10.08"
+              files={0}
+              images={0}
+              isSelectMode
+              state="disabled"
+            />
+          </div>
+        </Section>
+
+        <Section title="Checkbox">
+          <div className="grid w-fit grid-cols-[96px_repeat(2,48px)] items-center gap-y-12">
+            <span />
+            <span className="text-label-sm text-text-tertiary">default</span>
+            <span className="text-label-sm text-text-tertiary">disabled</span>
+            {(["off", "on", "indeterminate"] as const).map((checked) => (
+              <div key={checked} className="contents">
+                <span className="text-label-sm text-text-tertiary">{checked}</span>
+                <Checkbox checked={checked} aria-label={checked} />
+                <Checkbox checked={checked} state="disabled" aria-label={`${checked} disabled`} />
+              </div>
+            ))}
           </div>
         </Section>
 

@@ -1,5 +1,6 @@
-// ML-01 모든 메모
-import { MemoListView, type MemoListRow } from "@/features/memos/MemoListView";
+// ML-01 모든 메모 · ML-02 모든 메모 카드 뷰 (?view=card)
+import { Suspense } from "react";
+import { MemoListView, MemoListWithView, type MemoListRow } from "@/features/memos/MemoListView";
 import { formatShortDate, getMemos, getTagLabel, getTags } from "@/lib/data/memos";
 
 export default function MemoListPage() {
@@ -15,8 +16,14 @@ export default function MemoListPage() {
       const tag = tags.find((t) => t.id === tagId);
       return tag ? [{ label: getTagLabel(tag, tags), color: tag.color }] : [];
     }),
-    hasThumbnail: memo.hasImage,
+    files: memo.fileCount,
+    images: memo.imageCount,
   }));
 
-  return <MemoListView rows={rows} />;
+  return (
+    // 보기 방식(?view)을 읽기 전에는 목록 보기로 미리 그려 둔다
+    <Suspense fallback={<MemoListView rows={rows} view="list" />}>
+      <MemoListWithView rows={rows} />
+    </Suspense>
+  );
 }
