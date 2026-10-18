@@ -13,7 +13,9 @@ import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { RailItem } from "@/components/composite/RailItem";
 import { TagTreeItem } from "@/components/composite/TagTreeItem";
+import { AiDropZone } from "@/components/ai/AiDropZone";
 import { MemoChip } from "@/components/ai/MemoChip";
+import { Toast } from "@/components/feedback/Toast";
 import { PromptInputDemo } from "./PromptInputDemo";
 import { SegmentedControlDemo } from "./SegmentedControlDemo";
 import { Icon, iconNames } from "@/components/icons/Icon";
@@ -305,6 +307,17 @@ export default function ComponentsPage() {
               )),
             )}
             <MemoCard preview="미리보기가 한 줄이어도 두 줄 자리를 차지" date="10.08" files={0} images={2} />
+            <MemoCard title="placeholder (끄는 동안 원래 자리)" preview="내용은 투명" date="10.08" files={0} images={0} state="placeholder" />
+            <MemoCard
+              title="dragging (끌고 있는 카드)"
+              preview="드래그 오버레이에서는 약 3° 기울인다"
+              date="10.06"
+              tags={[{ label: "개발", color: "violet" }]}
+              files={2}
+              images={0}
+              state="dragging"
+              className="rotate-3"
+            />
             <MemoCard
               title="선택 모드 / disabled (10개 참)"
               preview="체크박스만 비활성"
@@ -314,6 +327,33 @@ export default function ComponentsPage() {
               isSelectMode
               state="disabled"
             />
+          </div>
+        </Section>
+
+        <Section title="AiDropZone">
+          <div className="grid grid-cols-4 gap-12">
+            {(["ready", "over", "duplicate", "full"] as const).map((state) => (
+              <AiDropZone key={state} state={state} count={2} max={10} className="h-[240px]" />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Toast">
+          <p className="text-body-md text-text-secondary">
+            띄우기는 showToast(). 4초 뒤 사라지고 action이 있으면 6초
+          </p>
+          <div className="grid w-fit grid-cols-2 gap-x-24 gap-y-12">
+            {(["info", "success", "error"] as const).flatMap((type) =>
+              [false, true].map((hasAction) => (
+                <Toast
+                  key={`${type}-${hasAction}`}
+                  type={type}
+                  label={{ info: "메모를 보관함으로 옮겼어요", success: "결과를 클립보드에 복사했어요", error: "저장하지 못했어요" }[type]}
+                  hasAction={hasAction}
+                  className="w-fit"
+                />
+              )),
+            )}
           </div>
         </Section>
 

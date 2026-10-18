@@ -5,7 +5,8 @@ import { IconImage } from "@/components/icons/IconImage";
 import { cn } from "@/lib/utils";
 
 // 피그마 MemoCard (409:8018). MemoListItem과 같은 정보 + 첨부 수·이미지 수. 2열 그리드에 놓는다.
-// hover는 CSS, selected는 state로 받는다. dragging·placeholder는 드래그를 붙일 때 추가한다.
+// hover는 CSS, selected·dragging·placeholder는 state로 받는다.
+// dragging은 끌고 있는 카드(드래그 오버레이), placeholder는 끄는 동안 원래 자리에 남는 빈칸.
 // state=disabled는 MemoListItem과 같이 선택 모드에서 10개가 찼을 때 체크박스만 비활성
 type MemoCardProps = {
   title?: string;
@@ -15,7 +16,7 @@ type MemoCardProps = {
   files: number;
   images: number;
   isSelectMode?: boolean;
-  state?: "default" | "selected" | "disabled";
+  state?: "default" | "selected" | "disabled" | "dragging" | "placeholder";
   onClick?: () => void;
   className?: string;
 };
@@ -34,17 +35,22 @@ export function MemoCard({
 }: MemoCardProps) {
   const displayTitle = title || preview.split("\n")[0];
   const isSelected = state === "selected";
+  const isPlaceholder = state === "placeholder";
   const cardClass = cn(
-    "flex w-full flex-col gap-12 rounded-lg bg-bg-canvas p-20 text-left",
-    isSelected
-      ? "border-[1.5px] border-border-focus"
-      : cn("border border-border-subtle", state === "default" && "hover:border-border-default hover:shadow-hover"),
+    "flex w-full flex-col gap-12 rounded-lg p-20 text-left",
+    {
+      default: "border border-border-subtle bg-bg-canvas hover:border-border-default hover:shadow-hover",
+      disabled: "border border-border-subtle bg-bg-canvas",
+      selected: "border-[1.5px] border-border-focus bg-bg-canvas",
+      dragging: "border-[1.5px] border-border-brand bg-bg-canvas shadow-drag",
+      placeholder: "border-[1.5px] border-dashed border-border-default bg-bg-subtle",
+    }[state],
     className,
   );
 
   // button·label 안이라 블록 태그 대신 span을 쓴다
   const content = (
-    <>
+    <span className={cn("contents", isPlaceholder && "*:opacity-0")}>
       <span className="flex items-center gap-8">
         {isSelectMode && (
           <Checkbox
@@ -78,7 +84,7 @@ export function MemoCard({
           {images}
         </span>
       </span>
-    </>
+    </span>
   );
 
   if (isSelectMode) {

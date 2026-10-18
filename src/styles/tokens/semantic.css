@@ -15,6 +15,10 @@
   --shadow-raised: 0 1px 1px var(--shadow-color);
   /* 마우스를 올린 카드: MemoCard hover (0 4px 6px shadow-color) */
   --shadow-hover: 0 4px 6px var(--shadow-color);
+  /* 떠 있는 알림: Toast (0 4px 8px shadow-color) */
+  --shadow-floating: 0 4px 8px var(--shadow-color);
+  /* 끌고 있는 카드: MemoCard dragging. 피그마는 rgba(15,20,51) 고정값이라 색만 shadow-color로 바꿨다 */
+  --shadow-drag: 0 2px 3px var(--shadow-color), 0 16px 20px var(--shadow-color);
 
   /* Background */
   --color-bg-canvas: var(--neutral-0);

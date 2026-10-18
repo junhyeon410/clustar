@@ -6,7 +6,7 @@ import { MAX_MEMOS } from "@/components/ai/PromptInput";
 import { Button } from "@/components/base/Button";
 import { IconButton } from "@/components/base/IconButton";
 import type { TagColor } from "@/components/base/TagChip";
-import { MemoCard } from "@/components/composite/MemoCard";
+import { DraggableMemoCard } from "./DraggableMemoCard";
 import { MemoListItem } from "@/components/composite/MemoListItem";
 import { useAiBasket } from "@/lib/ai-basket";
 import { cn } from "@/lib/utils";
@@ -112,8 +112,11 @@ export function MemoListView({ rows, view }: { rows: MemoListRow[]; view: View }
       {isCard ? (
         <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-12 overflow-y-auto pt-4">
           {rows.map((row) => (
-            <MemoCard
+            <DraggableMemoCard
               key={row.id}
+              memo={row}
+              // 선택 모드에서는 끌지 않고 체크로 담는다
+              isDragDisabled={isSelectMode}
               title={row.title}
               preview={row.preview}
               date={row.date}
