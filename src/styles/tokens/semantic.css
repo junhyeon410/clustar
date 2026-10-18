@@ -11,14 +11,17 @@
 
   /* 기본 그림자 제거. 피그마 이펙트 값을 확인한 것만 추가한다 */
   --shadow-*: initial;
-  /* 면 위로 살짝 뜬 칸: SegmentedControl·FormatOptionButton의 선택 칸 (0 1px 1px shadow-color) */
-  --shadow-raised: 0 1px 1px var(--shadow-color);
-  /* 마우스를 올린 카드: MemoCard hover (0 4px 6px shadow-color) */
-  --shadow-hover: 0 4px 6px var(--shadow-color);
-  /* 떠 있는 알림: Toast (0 4px 8px shadow-color) */
-  --shadow-floating: 0 4px 8px var(--shadow-color);
-  /* 끌고 있는 카드: MemoCard dragging. 피그마는 rgba(15,20,51) 고정값이라 색만 shadow-color로 바꿨다 */
-  --shadow-drag: 0 2px 3px var(--shadow-color), 0 16px 20px var(--shadow-color);
+  /* 값은 피그마 효과 스타일 shadow/* 와 같다 (피그마 radius = box-shadow blur). 색은 shadow-color */
+  /* 면 위로 살짝 뜬 칸: SegmentedControl·FormatOptionButton 선택 칸 */
+  --shadow-raised: 0 1px 2px var(--shadow-color);
+  /* 마우스를 올린 카드: MemoCard hover */
+  --shadow-hover: 0 4px 12px var(--shadow-color);
+  /* 떠 있는 면: Toast, Menu, TagPicker */
+  --shadow-floating: 0 4px 16px var(--shadow-color);
+  /* 끌고 있는 카드: MemoCard dragging */
+  --shadow-drag: 0 2px 6px var(--shadow-color), 0 16px 40px -4px var(--shadow-color);
+  /* 모달 확인창: Modal */
+  --shadow-modal: 0 8px 32px var(--shadow-color);
 
   /* Background */
   --color-bg-canvas: var(--neutral-0);

@@ -42,5 +42,6 @@ shadcn/ui는 쓰지 않는다. shadcn 명령어나 shadcn 스타일 코드를 �
 ## 작업 방식
 - 큰 작업은 계획을 먼저 보여주고 내가 확인한 다음 구현한다
 - 피그마 노드를 구현할 때는 get_design_context 결과를 참고만 하고, 이미 있는 토큰·컴포넌트로 바꿔서 쓴다. 하드코딩된 값이 나오면 가장 가까운 토큰으로 맞추고 어디를 바꿨는지 알려준다
+- 그림자는 get_design_context의 drop-shadow() 값(흐림이 절반)을 옮기지 않는다. 피그마 노드의 effects(radius = box-shadow blur)를 확인하고 shadow-* 토큰을 쓴다
 - 작업이 끝나면 npm run lint, npx tsc --noEmit, npm run build 를 돌리고 결과를 알려준다
 - 단계 하나가 끝날 때마다 커밋한다. 메시지는 한국어로 짧게
