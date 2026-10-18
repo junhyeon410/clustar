@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/dev/tokens", label: "토큰" },
   { href: "/dev/components", label: "컴포넌트" },
+  { href: "/dev/lnb", label: "LNB 시안" },
 ];
 
 export function DevNav() {

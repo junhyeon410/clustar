@@ -1,16 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Avatar } from "@/components/base/Avatar";
 import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
 import { SegmentedControl } from "@/components/base/SegmentedControl";
 import { TextField } from "@/components/base/TextField";
-import { TagTreeItem } from "@/components/composite/TagTreeItem";
 import { useShellUi } from "@/lib/shell-ui";
-import { useTags } from "@/lib/tags-store";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { TagTree } from "./TagTree";
 
 type SidePanelProps = {
   tagCounts: Record<string, number>;
@@ -19,48 +18,9 @@ type SidePanelProps = {
 
 // 피그마 ML-01 side-panel (407:6829). 너비 252
 export function SidePanel({ tagCounts, user }: SidePanelProps) {
-  const { tags } = useTags();
   const { isSidebarOpen } = useShellUi();
   const [search, setSearch] = useState("");
   const [view, setView] = useState("tag");
-  // 피그마 ML-01처럼 개발 › 프론트엔드까지 펼친 상태로 시작
-  const [expanded, setExpanded] = useState<Set<string>>(new Set(["dev", "frontend"]));
-  const [selectedTagId, setSelectedTagId] = useState<string | null>(null);
-
-  function toggle(id: string) {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  // 펼친 태그의 하위만 보이도록 트리를 한 줄 목록으로 편다
-  function renderTree(parentId: string | null, depth: 1 | 2 | 3): ReactNode[] {
-    return tags
-      .filter((tag) => tag.parentId === parentId)
-      .flatMap((tag) => {
-        const hasChildren = tags.some((t) => t.parentId === tag.id);
-        const isExpanded = expanded.has(tag.id);
-        return [
-          <TagTreeItem
-            key={tag.id}
-            label={tag.name}
-            color={tag.color}
-            depth={depth}
-            expansion={hasChildren ? (isExpanded ? "expanded" : "collapsed") : "leaf"}
-            count={tagCounts[tag.id] ?? 0}
-            state={selectedTagId === tag.id ? "selected" : "default"}
-            onSelect={() => setSelectedTagId(tag.id)}
-            onToggle={() => toggle(tag.id)}
-          />,
-          ...(hasChildren && isExpanded && depth < 3
-            ? renderTree(tag.id, (depth + 1) as 2 | 3)
-            : []),
-        ];
-      });
-  }
 
   return (
     // 접어도 검색어·펼친 태그를 잃지 않게 숨기기만 한다 (피그마 sidebar-collapsed)
@@ -91,7 +51,7 @@ export function SidePanel({ tagCounts, user }: SidePanelProps) {
             <span className="text-label-sm text-text-secondary">전체 태그</span>
             <IconButton icon="plus" size="sm" aria-label="태그 추가" />
           </div>
-          <div className="flex flex-col gap-2 overflow-y-auto px-8 py-4">{renderTree(null, 1)}</div>
+          <TagTree tagCounts={tagCounts} className="gap-2 px-8 py-4" />
         </>
       )}
 
