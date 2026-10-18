@@ -1,4 +1,4 @@
-// LNB/opened 시안 미리보기 (피그마 590:69324). 앱 틀(AppShell)은 그대로 두고 여기서만 비교한다
+// LNB/opened 시안 미리보기 (피그마 594:71051). 앱 틀(AppShell)은 그대로 두고 여기서만 비교한다
 import { notFound } from "next/navigation";
 import { AiPanel } from "@/components/layout/AiPanel";
 import { AppProviders } from "@/components/layout/AppProviders";
@@ -15,10 +15,10 @@ export default function LnbPreviewPage() {
 
   return (
     <AppProviders tags={tags}>
-      <div className="flex h-screen gap-8 bg-bg-subtle p-8">
+      <div className="flex h-screen gap-16 bg-bg-subtle p-8">
         <Lnb tagCounts={getTagCounts(getMemos(), tags)} user={getCurrentUser()} />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-16">
           <MemoTabBar initialTabs={getOpenTabs()} />
           <main className="flex min-h-0 flex-1 flex-col">
             <MemoEditor initial={{ ...memo, memoId: memo.id }} initialSaveStatus="saved" />
