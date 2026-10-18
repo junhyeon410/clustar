@@ -7,16 +7,17 @@ import { IconButton } from "@/components/base/IconButton";
 import { SegmentedControl } from "@/components/base/SegmentedControl";
 import { TextField } from "@/components/base/TextField";
 import { TagTreeItem } from "@/components/composite/TagTreeItem";
-import type { Tag, User } from "@/lib/types";
+import { useTags } from "@/lib/tags-store";
+import type { User } from "@/lib/types";
 
 type SidePanelProps = {
-  tags: Tag[];
   tagCounts: Record<string, number>;
   user: User;
 };
 
 // 피그마 ML-01 side-panel (407:6829). 너비 252
-export function SidePanel({ tags, tagCounts, user }: SidePanelProps) {
+export function SidePanel({ tagCounts, user }: SidePanelProps) {
+  const { tags } = useTags();
   const [search, setSearch] = useState("");
   const [view, setView] = useState("tag");
   // 피그마 ML-01처럼 개발 › 프론트엔드까지 펼친 상태로 시작

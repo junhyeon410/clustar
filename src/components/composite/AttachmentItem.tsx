@@ -56,7 +56,8 @@ export function AttachmentItem({
           </span>
         )}
         <span
-          className={cn("text-label-sm", status === "failed" ? "text-text-danger" : "text-text-tertiary")}
+          // 피그마처럼 한 줄 (넘치면 말줄임)
+          className={cn("truncate text-label-sm", status === "failed" ? "text-text-danger" : "text-text-tertiary")}
         >
           {status === "uploading" ? `업로드 중 ${progress}%` : detail}
         </span>

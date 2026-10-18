@@ -13,6 +13,8 @@ type AiBasket = {
   // 담겨 있으면 빼고, 없으면 담는다. 10개가 차면 더 담지 않는다
   toggle: (memo: BasketMemo) => void;
   remove: (id: string) => void;
+  // 한 번에 바꾼다 (상태 미리보기 ?state=memo-limit용)
+  replaceAll: (memos: BasketMemo[]) => void;
 };
 
 const AiBasketContext = createContext<AiBasket | null>(null);
@@ -31,6 +33,7 @@ export function AiBasketProvider({ children }: { children: ReactNode }) {
         return [...prev, memo];
       }),
     remove: (id) => setMemos((prev) => prev.filter((memo) => memo.id !== id)),
+    replaceAll: (next) => setMemos(next.slice(0, MAX_MEMOS)),
   };
 
   return <AiBasketContext.Provider value={value}>{children}</AiBasketContext.Provider>;

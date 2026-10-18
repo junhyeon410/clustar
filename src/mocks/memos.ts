@@ -75,6 +75,33 @@ export const memos: Memo[] = [
     updatedAt: "2026-09-12",
     attachments: [{ id: "m8-a1", name: "이미지 1.png", type: "image", size: "2.4MB" }, { id: "m8-a2", name: "이미지 2.png", type: "image", size: "2.4MB" }],
   },
+  {
+    id: "m9",
+    title: "태그 구조 메모",
+    body: "태그는 3단계까지만. 최상위 색을 하위가 물려받게 하면 목록에서 한눈에 묶여 보인다.",
+    tagIds: ["design"],
+    createdAt: "2026-09-08T16:00",
+    updatedAt: "2026-09-08",
+    attachments: [],
+  },
+  {
+    id: "m10",
+    title: "회의록 10/02",
+    body: "경선 결과 공유. 다음 스프린트는 메모 작성 화면부터 다시 다듬기로.",
+    tagIds: ["dev"],
+    createdAt: "2026-09-05T10:00",
+    updatedAt: "2026-09-05",
+    attachments: [],
+  },
+  {
+    id: "m11",
+    title: "회고",
+    body: "잘한 점: 화면 목록을 먼저 정리해서 디자인과 개발이 같은 이름을 썼다. 아쉬운 점: 태그 규칙 확정이 늦었다.",
+    tagIds: ["research"],
+    createdAt: "2026-09-01T21:00",
+    updatedAt: "2026-09-01",
+    attachments: [],
+  },
 ];
 
 export const openTabs: OpenTab[] = [

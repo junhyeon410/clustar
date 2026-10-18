@@ -1,20 +1,24 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
 import { TagChip } from "@/components/base/TagChip";
 import { AttachmentItem } from "@/components/composite/AttachmentItem";
 import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
+import { TagPicker, type TagPickerItem } from "@/components/composite/TagPicker";
 import { InlineBanner } from "@/components/feedback/InlineBanner";
 import { IconChevronRight } from "@/components/icons/IconChevronRight";
 import { useActiveMemo } from "@/lib/active-memo";
-import { formatDateTime, getTagLabel, getTagPath, getTags } from "@/lib/data/memos";
-import type { Attachment } from "@/lib/types";
+import { formatDateTime, getTagLabel, getTagPath } from "@/lib/data/memos";
+import { getTagDepth, useTags } from "@/lib/tags-store";
+import type { Attachment, Tag } from "@/lib/types";
 
 const SAVE_DELAY_MS = 800;
 const MAX_TAGS = 4;
+// 첨부 업로드 mock: 10MB를 넘으면 실패 (피그마 AttachmentItem failed 문구)
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 export type EditorMemo = {
   memoId: string | null;
@@ -24,6 +28,27 @@ export type EditorMemo = {
   createdAt: string;
   attachments: Attachment[];
 };
+
+type EditorAttachment = Attachment & {
+  status: "uploading" | "done" | "failed";
+  progress: number;
+  file?: File;
+};
+
+// 태그 트리를 TagPicker 목록 순서(부모 바로 아래 자식)로 편다
+function flattenTags(tags: Tag[], parentId: string | null = null): TagPickerItem[] {
+  return tags
+    .filter((tag) => tag.parentId === parentId)
+    .flatMap((tag) => [
+      { id: tag.id, name: tag.name, color: tag.color, depth: getTagDepth(tag, tags) },
+      ...flattenTags(tags, tag.id),
+    ]);
+}
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
 
 type MemoEditorProps = {
   initial: EditorMemo;
@@ -35,15 +60,21 @@ type MemoEditorProps = {
 
 // ME-01 메모 작성 편집기 (피그마 editor 403:5464). MD-01 메모 상세도 같은 편집기를 쓴다
 export function MemoEditor({ initial, initialSaveStatus = null, failSaves = false }: MemoEditorProps) {
-  const tags = getTags();
+  const { tags, addTag } = useTags();
   const { setActiveMemo } = useActiveMemo();
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
   const [tagIds, setTagIds] = useState(initial.tagIds);
-  const [attachments, setAttachments] = useState(initial.attachments);
+  const [attachments, setAttachments] = useState<EditorAttachment[]>(
+    initial.attachments.map((a) => ({ ...a, status: "done", progress: 100 })),
+  );
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "failed" | null>(initialSaveStatus);
+  const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
   const shouldFailRef = useRef(failSaves);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const uploadSeqRef = useRef(0);
 
   // 탭 줄과 AI 패널에 지금 메모를 알린다. 저장 실패면 탭에 파란 점이 남는다
   useEffect(() => {
@@ -68,6 +99,70 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
 
   function retrySave() {
     shouldFailRef.current = false;
+    scheduleSave();
+  }
+
+  function toggleTag(tagId: string) {
+    setTagIds((prev) => (prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]));
+    scheduleSave();
+  }
+
+  // 새 태그는 마지막에 고른 태그 아래에 만든다. 그 태그가 가장 아래 단계(3)면 최상위로 (10/18 결정)
+  function createTag(name: string) {
+    const last = tags.find((t) => t.id === tagIds[tagIds.length - 1]);
+    const parentId = last && getTagDepth(last, tags) < 3 ? last.id : null;
+    const tag = addTag(name, parentId);
+    if (tagIds.length < MAX_TAGS) {
+      setTagIds((prev) => [...prev, tag.id]);
+      scheduleSave();
+    }
+  }
+
+  // 업로드 mock: 진행률이 오르다가 끝나면 done, 10MB를 넘으면 중간에 failed
+  function upload(id: string, file: File) {
+    const tooBig = file.size > MAX_UPLOAD_BYTES;
+    const timer = setInterval(() => {
+      setAttachments((prev) =>
+        prev.map((a) => {
+          if (a.id !== id || a.status !== "uploading") return a;
+          const progress = Math.min(100, a.progress + 15);
+          if (tooBig && progress >= 45) {
+            clearInterval(timer);
+            return { ...a, status: "failed", progress };
+          }
+          if (progress === 100) clearInterval(timer);
+          return { ...a, progress, status: progress === 100 ? "done" : "uploading" };
+        }),
+      );
+    }, 150);
+  }
+
+  function handleFiles(event: ChangeEvent<HTMLInputElement>, type: "file" | "image") {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    for (const file of files) {
+      uploadSeqRef.current += 1;
+      const id = `upload-${uploadSeqRef.current}`;
+      setAttachments((prev) => [
+        ...prev,
+        { id, name: file.name, type, size: formatSize(file.size), status: "uploading", progress: 0, file },
+      ]);
+      upload(id, file);
+    }
+    if (files.length > 0) scheduleSave();
+  }
+
+  function handleAttachmentAction(attachment: EditorAttachment) {
+    if (attachment.status === "failed" && attachment.file) {
+      // 다시 시도: 같은 파일로 처음부터
+      setAttachments((prev) =>
+        prev.map((a) => (a.id === attachment.id ? { ...a, status: "uploading", progress: 0 } : a)),
+      );
+      upload(attachment.id, attachment.file);
+      return;
+    }
+    // 업로드 중이면 취소, 끝났으면 삭제
+    setAttachments((prev) => prev.filter((a) => a.id !== attachment.id));
     scheduleSave();
   }
 
@@ -111,27 +206,45 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
           />
           <div className="flex flex-col gap-8">
             <MemoMetaRow label="생성일" icon="clock" value={formatDateTime(initial.createdAt)} />
-            <MemoMetaRow type="tags" label="태그" icon="tag">
-              {tagIds.map((tagId) => {
-                const tag = tags.find((t) => t.id === tagId);
-                if (!tag) return null;
-                return (
-                  <TagChip
-                    key={tagId}
-                    label={getTagLabel(tag, tags)}
-                    color={tag.color}
-                    size="md"
-                    isRemovable
-                    onRemove={() => {
-                      setTagIds((prev) => prev.filter((id) => id !== tagId));
-                      scheduleSave();
-                    }}
-                  />
-                );
-              })}
-              {/* 태그가 4개가 되면 추가 버튼을 숨긴다. 태그 고르기(TagPicker)는 2차에서 연결 */}
-              {tagIds.length < MAX_TAGS && <IconButton icon="plus" size="sm" aria-label="태그 추가" />}
-            </MemoMetaRow>
+            <TagPicker
+              open={isTagPickerOpen}
+              onOpenChange={setIsTagPickerOpen}
+              items={flattenTags(tags)}
+              selectedIds={tagIds}
+              onToggle={toggleTag}
+              onCreate={createTag}
+            >
+              {/* 팝오버는 태그 줄 아래에 붙는다 */}
+              <div>
+                <MemoMetaRow type="tags" label="태그" icon="tag">
+                  {tagIds.map((tagId) => {
+                    const tag = tags.find((t) => t.id === tagId);
+                    if (!tag) return null;
+                    return (
+                      <TagChip
+                        key={tagId}
+                        label={getTagLabel(tag, tags)}
+                        color={tag.color}
+                        size="md"
+                        isRemovable
+                        onRemove={() => toggleTag(tagId)}
+                      />
+                    );
+                  })}
+                  {/* 태그가 4개가 되면 추가 버튼을 숨긴다 (피그마 MemoMetaRow 설명) */}
+                  {tagIds.length < MAX_TAGS && (
+                    <IconButton
+                      icon="plus"
+                      size="sm"
+                      aria-label="태그 추가"
+                      aria-haspopup="dialog"
+                      aria-expanded={isTagPickerOpen}
+                      onClick={() => setIsTagPickerOpen(true)}
+                    />
+                  )}
+                </MemoMetaRow>
+              </div>
+            </TagPicker>
           </div>
         </div>
         <Divider />
@@ -151,11 +264,10 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
               key={attachment.id}
               fileName={attachment.name}
               type={attachment.type}
-              detail={attachment.size}
-              onAction={() => {
-                setAttachments((prev) => prev.filter((a) => a.id !== attachment.id));
-                scheduleSave();
-              }}
+              status={attachment.status}
+              progress={attachment.progress}
+              detail={attachment.status === "failed" ? "업로드 실패 · 10MB 이하만 올릴 수 있어요" : attachment.size}
+              onAction={() => handleAttachmentAction(attachment)}
               className="w-[300px]"
             />
           ))}
@@ -166,13 +278,29 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
         <span className="text-label-sm text-text-tertiary">
           {charCount}자{attachments.length > 0 && ` · 첨부 ${attachments.length}`}
         </span>
-        {/* 첨부·이미지·태그·삭제는 2차에서 연결 */}
         <div className="flex gap-2">
-          <IconButton icon="attach" size="sm" aria-label="파일 첨부" />
-          <IconButton icon="image" size="sm" aria-label="이미지 첨부" />
-          <IconButton icon="tag" size="sm" aria-label="태그 추가" />
+          <IconButton icon="attach" size="sm" aria-label="파일 첨부" onClick={() => fileInputRef.current?.click()} />
+          <IconButton icon="image" size="sm" aria-label="이미지 첨부" onClick={() => imageInputRef.current?.click()} />
+          <IconButton
+            icon="tag"
+            size="sm"
+            aria-label="태그 고르기"
+            aria-haspopup="dialog"
+            aria-expanded={isTagPickerOpen}
+            onClick={() => setIsTagPickerOpen(true)}
+          />
+          {/* 메모 삭제는 확인 모달과 함께 2b에서 연결 */}
           <IconButton icon="trash" size="sm" aria-label="메모 삭제" />
         </div>
+        <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => handleFiles(e, "file")} />
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => handleFiles(e, "image")}
+        />
       </div>
     </div>
   );

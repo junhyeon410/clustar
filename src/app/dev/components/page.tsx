@@ -13,6 +13,7 @@ import { MemoCard } from "@/components/composite/MemoCard";
 import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
 import { RecommendationDemo } from "./RecommendationDemo";
+import { TagPickerDemo } from "./TagPickerDemo";
 import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { RailItem } from "@/components/composite/RailItem";
@@ -355,6 +356,16 @@ export default function ComponentsPage() {
             <RecommendationDemo content="limit" />
             <RecommendationDemo content="loading" />
             <RecommendationDemo content="none" />
+          </div>
+        </Section>
+
+        <Section title="TagPicker">
+          <p className="text-body-md text-text-secondary">
+            ＋를 눌러 열기. 왼쪽은 3개 선택(default), 오른쪽은 4개 선택(limit). 검색어를 넣으면 새 태그 만들기 줄이 나온다
+          </p>
+          <div className="flex gap-48">
+            <TagPickerDemo initialSelected={["dev", "frontend", "design"]} />
+            <TagPickerDemo initialSelected={["dev", "frontend", "design", "research"]} />
           </div>
         </Section>
 
