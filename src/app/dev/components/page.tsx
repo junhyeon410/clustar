@@ -15,6 +15,9 @@ import { RailItem } from "@/components/composite/RailItem";
 import { TagTreeItem } from "@/components/composite/TagTreeItem";
 import { AiDropZone } from "@/components/ai/AiDropZone";
 import { MemoChip } from "@/components/ai/MemoChip";
+import { AiResultCard } from "@/components/ai/AiResultCard";
+import { InlineBanner } from "@/components/feedback/InlineBanner";
+import { Skeleton } from "@/components/feedback/Skeleton";
 import { Toast } from "@/components/feedback/Toast";
 import { PromptInputDemo } from "./PromptInputDemo";
 import { SegmentedControlDemo } from "./SegmentedControlDemo";
@@ -335,6 +338,42 @@ export default function ComponentsPage() {
             {(["ready", "over", "duplicate", "full"] as const).map((state) => (
               <AiDropZone key={state} state={state} count={2} max={10} className="h-[240px]" />
             ))}
+          </div>
+        </Section>
+
+        <Section title="AiResultCard">
+          <div className="grid grid-cols-3 gap-12">
+            <AiResultCard status="loading" format="summary" usedMemoCount={2} />
+            <AiResultCard
+              status="done"
+              format="summary"
+              usedMemoCount={2}
+              result={{
+                title: "6차 세미나 요약본",
+                body: "accept/reject 반응만으로는 이득과 손실 중 무엇을 더 중요하게 봤는지 알기 어렵다.",
+              }}
+            />
+            <AiResultCard status="failed" format="summary" usedMemoCount={2} />
+          </div>
+        </Section>
+
+        <Section title="InlineBanner">
+          <div className="grid w-[760px] grid-cols-2 gap-12">
+            {(["info", "warning", "error"] as const).flatMap((type) =>
+              [false, true].map((isClosable) => (
+                <InlineBanner key={`${type}-${isClosable}`} type={type} isClosable={isClosable}>
+                  {{ info: "재생성하면 지금 결과는 사라져요. 필요하면 먼저 저장해 주세요.", warning: "메모는 10개까지 담을 수 있어요. 하나를 빼고 추가해 주세요.", error: "저장하지 못했어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요." }[type]}
+                </InlineBanner>
+              )),
+            )}
+          </div>
+        </Section>
+
+        <Section title="Skeleton">
+          <div className="grid grid-cols-3 items-start gap-24">
+            <Skeleton type="list" />
+            <Skeleton type="card" />
+            <Skeleton type="text" />
           </div>
         </Section>
 

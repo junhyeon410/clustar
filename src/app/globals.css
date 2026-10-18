@@ -5,3 +5,17 @@
 @import "../styles/tokens/dimension.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Skeleton: bg/muted 블록 위를 1.2s에 좌→우로 지나가는 반짝임 (피그마 Skeleton 설명) */
+@theme {
+  --animate-shimmer: shimmer 1.2s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+}
