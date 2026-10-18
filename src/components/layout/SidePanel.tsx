@@ -7,8 +7,10 @@ import { IconButton } from "@/components/base/IconButton";
 import { SegmentedControl } from "@/components/base/SegmentedControl";
 import { TextField } from "@/components/base/TextField";
 import { TagTreeItem } from "@/components/composite/TagTreeItem";
+import { useShellUi } from "@/lib/shell-ui";
 import { useTags } from "@/lib/tags-store";
 import type { User } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type SidePanelProps = {
   tagCounts: Record<string, number>;
@@ -18,6 +20,7 @@ type SidePanelProps = {
 // 피그마 ML-01 side-panel (407:6829). 너비 252
 export function SidePanel({ tagCounts, user }: SidePanelProps) {
   const { tags } = useTags();
+  const { isSidebarOpen } = useShellUi();
   const [search, setSearch] = useState("");
   const [view, setView] = useState("tag");
   // 피그마 ML-01처럼 개발 › 프론트엔드까지 펼친 상태로 시작
@@ -60,7 +63,8 @@ export function SidePanel({ tagCounts, user }: SidePanelProps) {
   }
 
   return (
-    <aside className="flex h-full w-[252px] shrink-0 flex-col">
+    // 접어도 검색어·펼친 태그를 잃지 않게 숨기기만 한다 (피그마 sidebar-collapsed)
+    <aside className={cn("flex h-full w-[252px] shrink-0 flex-col", !isSidebarOpen && "hidden")}>
       <div className="flex flex-col gap-12 px-16 py-12">
         <TextField
           variant="search"

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
 import { TagChip } from "@/components/base/TagChip";
@@ -9,6 +10,8 @@ import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
 import { TagPicker, type TagPickerItem } from "@/components/composite/TagPicker";
 import { InlineBanner } from "@/components/feedback/InlineBanner";
+import { Modal } from "@/components/feedback/Modal";
+import { showToast } from "@/components/feedback/Toast";
 import { IconChevronRight } from "@/components/icons/IconChevronRight";
 import { useActiveMemo } from "@/lib/active-memo";
 import { formatDateTime, getTagLabel, getTagPath } from "@/lib/data/memos";
@@ -19,6 +22,8 @@ const SAVE_DELAY_MS = 800;
 const MAX_TAGS = 4;
 // 첨부 업로드 mock: 10MB를 넘으면 실패 (피그마 AttachmentItem failed 문구)
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+// 제목·본문은 편집 영역이 넓어져도(사이드바·AI 패널 접힘) 기본 폭 692로 가운데 정렬 (피그마 collapsed 프레임)
+const CONTENT_COLUMN = "mx-auto w-full max-w-[692px]";
 
 export type EditorMemo = {
   memoId: string | null;
@@ -60,6 +65,7 @@ type MemoEditorProps = {
 
 // ME-01 메모 작성 편집기 (피그마 editor 403:5464). MD-01 메모 상세도 같은 편집기를 쓴다
 export function MemoEditor({ initial, initialSaveStatus = null, failSaves = false }: MemoEditorProps) {
+  const router = useRouter();
   const { tags, addTag } = useTags();
   const { setActiveMemo } = useActiveMemo();
   const [title, setTitle] = useState(initial.title);
@@ -70,6 +76,7 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
   );
   const [saveStatus, setSaveStatus] = useState<"saving" | "saved" | "failed" | null>(initialSaveStatus);
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const shouldFailRef = useRef(failSaves);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -189,11 +196,13 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {saveStatus === "failed" && (
-          <InlineBanner type="error" className="mx-24 mt-16">
-            연결이 끊겨 저장하지 못했어요. 쓴 내용은 이 기기에 남아 있고, 다시 연결되면 자동으로 저장해요.
-          </InlineBanner>
+          <div className={`${CONTENT_COLUMN} px-24 pt-16`}>
+            <InlineBanner type="error">
+              연결이 끊겨 저장하지 못했어요. 쓴 내용은 이 기기에 남아 있고, 다시 연결되면 자동으로 저장해요.
+            </InlineBanner>
+          </div>
         )}
-        <div className="flex flex-col gap-16 px-24 py-20">
+        <div className={`${CONTENT_COLUMN} flex flex-col gap-16 px-24 py-20`}>
           <input
             value={title}
             onChange={(event) => {
@@ -248,7 +257,7 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
           </div>
         </div>
         <Divider />
-        <div className="flex flex-1 flex-col gap-16 px-24 py-20">
+        <div className={`${CONTENT_COLUMN} flex flex-1 flex-col gap-16 px-24 py-20`}>
           <textarea
             value={body}
             onChange={(event) => {
@@ -289,8 +298,7 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
             aria-expanded={isTagPickerOpen}
             onClick={() => setIsTagPickerOpen(true)}
           />
-          {/* 메모 삭제는 확인 모달과 함께 2b에서 연결 */}
-          <IconButton icon="trash" size="sm" aria-label="메모 삭제" />
+          <IconButton icon="trash" size="sm" aria-label="메모 삭제" onClick={() => setIsDeleteConfirmOpen(true)} />
         </div>
         <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => handleFiles(e, "file")} />
         <input
@@ -302,6 +310,19 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
           onChange={(e) => handleFiles(e, "image")}
         />
       </div>
+      <Modal
+        open={isDeleteConfirmOpen}
+        onOpenChange={setIsDeleteConfirmOpen}
+        type="danger"
+        title="메모를 삭제할까요?"
+        description={`'${title.trim() || "새로운 메모"}'를 삭제하면 되돌릴 수 없어요.`}
+        confirmLabel="삭제"
+        onConfirm={() => {
+          // mock이라 실제 목록에서는 지워지지 않는다. 데이터 저장을 붙일 때 연결
+          router.push("/memos");
+          showToast({ type: "info", label: "메모를 삭제했어요" });
+        }}
+      />
     </div>
   );
 }

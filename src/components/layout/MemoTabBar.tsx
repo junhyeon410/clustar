@@ -2,9 +2,13 @@
 
 import { Suspense, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Button } from "@/components/base/Button";
+import { CountBadge } from "@/components/base/CountBadge";
 import { IconButton } from "@/components/base/IconButton";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { useActiveMemo, type ActiveMemo } from "@/lib/active-memo";
+import { useAiBasket } from "@/lib/ai-basket";
+import { useShellUi } from "@/lib/shell-ui";
 import type { OpenTab } from "@/lib/types";
 
 const NEW_TAB_ID = "new";
@@ -14,6 +18,8 @@ export function MemoTabBar({ initialTabs }: { initialTabs: OpenTab[] }) {
   const router = useRouter();
   const { activeMemo } = useActiveMemo();
   const [tabs, setTabs] = useState(initialTabs);
+  const { isAiPanelOpen, setIsAiPanelOpen } = useShellUi();
+  const basket = useAiBasket();
 
   return (
     <div className="flex items-center gap-4">
@@ -27,6 +33,15 @@ export function MemoTabBar({ initialTabs }: { initialTabs: OpenTab[] }) {
         />
       </Suspense>
       <IconButton icon="plus" size="sm" aria-label="새 메모 탭" onClick={() => router.push("/memo/new")} />
+      {/* AI 패널을 접으면 다시 여는 버튼. 배지는 담은 메모 수 (피그마 ai-panel-collapsed) */}
+      {!isAiPanelOpen && (
+        <div className="relative ml-auto">
+          <Button label="AI 채팅" variant="secondary" icon="ai" onClick={() => setIsAiPanelOpen(true)} />
+          {basket.memos.length > 0 && (
+            <CountBadge count={basket.memos.length} variant="brand" className="absolute -top-8 -right-8" />
+          )}
+        </div>
+      )}
     </div>
   );
 }

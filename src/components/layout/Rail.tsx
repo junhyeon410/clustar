@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { IconButton } from "@/components/base/IconButton";
 import type { IconName } from "@/components/icons/Icon";
 import { RailItem } from "@/components/composite/RailItem";
+import { useShellUi } from "@/lib/shell-ui";
 
 const items: { href: string; icon: IconName; label: string }[] = [
   { href: "/memo/new", icon: "memo-new", label: "새 메모" },
@@ -15,10 +16,17 @@ const items: { href: string; icon: IconName; label: string }[] = [
 
 // 피그마 ML-01 rail (407:6823). 너비 72
 export function Rail() {
+  const { isSidebarOpen, toggleSidebar } = useShellUi();
+
   return (
     <nav aria-label="주 메뉴" className="flex h-full w-72 shrink-0 flex-col items-center gap-8 pt-4 pb-12">
-      {/* 사이드바 접기는 sidebar-collapsed 상태 화면을 만들 때 연결한다 */}
-      <IconButton icon="sidebar" size="lg" aria-label="사이드바 접기" />
+      <IconButton
+        icon="sidebar"
+        size="lg"
+        aria-label={isSidebarOpen ? "사이드바 접기" : "사이드바 펼치기"}
+        aria-expanded={isSidebarOpen}
+        onClick={toggleSidebar}
+      />
       <div className="h-8" />
       {/* cacheComponents: 현재 경로를 읽는 부분만 Suspense로 감싸야 나머지가 미리 렌더링된다 */}
       <Suspense fallback={<RailItems pathname={null} />}>

@@ -13,6 +13,7 @@ import { MemoCard } from "@/components/composite/MemoCard";
 import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
 import { RecommendationDemo } from "./RecommendationDemo";
+import { ModalDemo } from "./ModalDemo";
 import { TagPickerDemo } from "./TagPickerDemo";
 import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
@@ -436,6 +437,11 @@ export default function ComponentsPage() {
             <Skeleton type="card" />
             <Skeleton type="text" />
           </div>
+        </Section>
+
+        <Section title="Modal">
+          <p className="text-body-md text-text-secondary">눌러서 열기. 위험(삭제)은 바깥을 눌러도 닫히지 않는다 (AlertDialog)</p>
+          <ModalDemo />
         </Section>
 
         <Section title="Toast">

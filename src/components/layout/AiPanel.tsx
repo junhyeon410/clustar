@@ -10,12 +10,15 @@ import type { Format } from "@/components/ai/FormatOptionGroup";
 import { MAX_MEMOS, PromptInput } from "@/components/ai/PromptInput";
 import { IconButton } from "@/components/base/IconButton";
 import { InlineBanner } from "@/components/feedback/InlineBanner";
+import { Modal } from "@/components/feedback/Modal";
 import { showToast } from "@/components/feedback/Toast";
 import { useActiveMemo } from "@/lib/active-memo";
 import { useAiBasket } from "@/lib/ai-basket";
 import { generateAiResult } from "@/lib/data/ai";
 import { getRecommendations } from "@/lib/data/memos";
 import { AI_PANEL_DROP_ID, useMemoDrag } from "@/lib/memo-drag";
+import { useShellUi } from "@/lib/shell-ui";
+import { cn } from "@/lib/utils";
 
 type Run = {
   status: "loading" | "done" | "failed";
@@ -30,6 +33,9 @@ export function AiPanel() {
   const drag = useMemoDrag();
   const { activeMemo } = useActiveMemo();
   const [isRecommendationExpanded, setIsRecommendationExpanded] = useState(true);
+  const { isAiPanelOpen, setIsAiPanelOpen } = useShellUi();
+  // 저장하지 않은 AI 결과를 버리기 전에 묻는다 (피그마 ME-01 leave-confirm, AI-02)
+  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({ id: AI_PANEL_DROP_ID });
   const [prompt, setPrompt] = useState("");
   const [format, setFormat] = useState<Format>("brief");
@@ -66,6 +72,14 @@ export function AiPanel() {
       // 실패해도 담은 메모와 프롬프트는 그대로 둔다
       setRun({ ...base, status: "failed" });
     }
+  }
+
+  // 새 채팅: 결과·프롬프트를 비운다. 담은 메모는 남긴다
+  function startNewChat() {
+    abortRef.current?.abort();
+    setRun(null);
+    setPrompt("");
+    setIsRegenerateArmed(false);
   }
 
   function stop() {
@@ -113,11 +127,22 @@ export function AiPanel() {
           : "ready";
 
   return (
-    <aside className="flex h-full w-[400px] shrink-0 flex-col overflow-hidden rounded-lg bg-bg-canvas">
+    // 접어도 프롬프트·결과를 잃지 않게 숨기기만 한다 (피그마 ai-panel-collapsed)
+    <aside
+      className={cn(
+        "flex h-full w-[400px] shrink-0 flex-col overflow-hidden rounded-lg bg-bg-canvas",
+        !isAiPanelOpen && "hidden",
+      )}
+    >
       <div className="flex items-center gap-4 px-20 py-12">
         <h2 className="flex-1 text-title-sm text-text-primary">AI 채팅</h2>
-        <IconButton icon="plus" size="sm" aria-label="새 채팅" />
-        <IconButton icon="minus" size="sm" aria-label="AI 패널 접기" />
+        <IconButton
+          icon="plus"
+          size="sm"
+          aria-label="새 채팅"
+          onClick={() => (run?.status === "done" ? setIsLeaveConfirmOpen(true) : startNewChat())}
+        />
+        <IconButton icon="minus" size="sm" aria-label="AI 패널 접기" onClick={() => setIsAiPanelOpen(false)} />
       </div>
       <div ref={setNodeRef} className="flex min-h-0 flex-1 flex-col gap-20 overflow-y-auto px-20 py-8">
         {activeMemo && !dropState && (
@@ -179,6 +204,18 @@ export function AiPanel() {
           onRemoveMemo={basket.remove}
         />
       </div>
+      <Modal
+        open={isLeaveConfirmOpen}
+        onOpenChange={setIsLeaveConfirmOpen}
+        title="저장하지 않은 AI 결과가 있어요"
+        description="지금 나가면 이 결과는 사라져요. 저장해 두면 AI 기록에서 다시 볼 수 있어요."
+        hasClose
+        cancelLabel="저장 안 하고 나가기"
+        confirmLabel="저장하고 나가기"
+        onCancel={startNewChat}
+        // 저장(AI-02)은 AI 기록 화면을 만들 때 연결한다. 지금은 나가기만
+        onConfirm={startNewChat}
+      />
     </aside>
   );
 }
