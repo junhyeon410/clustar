@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/feedback/Toast";
+import { ActiveMemoProvider } from "@/lib/active-memo";
 import { AiBasketProvider } from "@/lib/ai-basket";
 import { MemoDragProvider } from "@/lib/memo-drag";
 import type { OpenTab, Tag, User } from "@/lib/types";
@@ -21,19 +22,21 @@ type AppShellProps = {
 export function AppShell({ tags, tagCounts, user, initialTabs, children }: AppShellProps) {
   return (
     <AiBasketProvider>
-      <MemoDragProvider>
-        <div className="flex h-screen bg-bg-subtle py-8 pr-8">
-          <Rail />
-          <SidePanel tags={tags} tagCounts={tagCounts} user={user} />
+      <ActiveMemoProvider>
+        <MemoDragProvider>
+          <div className="flex h-screen bg-bg-subtle py-8 pr-8">
+            <Rail />
+            <SidePanel tags={tags} tagCounts={tagCounts} user={user} />
 
-          <div className="flex min-w-0 flex-1 flex-col gap-8 p-8">
-            <MemoTabBar initialTabs={initialTabs} />
-            <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+            <div className="flex min-w-0 flex-1 flex-col gap-8 p-8">
+              <MemoTabBar initialTabs={initialTabs} />
+              <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+            </div>
+
+            <AiPanel />
           </div>
-
-          <AiPanel />
-        </div>
-      </MemoDragProvider>
+        </MemoDragProvider>
+      </ActiveMemoProvider>
       <Toaster />
     </AiBasketProvider>
   );

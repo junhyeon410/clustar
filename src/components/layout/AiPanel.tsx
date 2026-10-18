@@ -4,14 +4,17 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDroppable } from "@dnd-kit/core";
 import { AiDropZone } from "@/components/ai/AiDropZone";
+import { AiRecommendationSection } from "@/components/ai/AiRecommendationSection";
 import { AiResultCard } from "@/components/ai/AiResultCard";
 import type { Format } from "@/components/ai/FormatOptionGroup";
 import { MAX_MEMOS, PromptInput } from "@/components/ai/PromptInput";
 import { IconButton } from "@/components/base/IconButton";
 import { InlineBanner } from "@/components/feedback/InlineBanner";
 import { showToast } from "@/components/feedback/Toast";
+import { useActiveMemo } from "@/lib/active-memo";
 import { useAiBasket } from "@/lib/ai-basket";
 import { generateAiResult } from "@/lib/data/ai";
+import { getRecommendations } from "@/lib/data/memos";
 import { AI_PANEL_DROP_ID, useMemoDrag } from "@/lib/memo-drag";
 
 type Run = {
@@ -25,6 +28,8 @@ type Run = {
 export function AiPanel() {
   const basket = useAiBasket();
   const drag = useMemoDrag();
+  const { activeMemo } = useActiveMemo();
+  const [isRecommendationExpanded, setIsRecommendationExpanded] = useState(true);
   const { setNodeRef, isOver } = useDroppable({ id: AI_PANEL_DROP_ID });
   const [prompt, setPrompt] = useState("");
   const [format, setFormat] = useState<Format>("brief");
@@ -87,6 +92,15 @@ export function AiPanel() {
     }
   }
 
+  // 편집 중인 메모와 이어지는 메모 (AI-15). 메모를 편집할 때만 보인다
+  const recommendations = activeMemo ? getRecommendations(activeMemo.memoId, activeMemo.tagIds) : [];
+  const recommendationContent =
+    recommendations.length === 0
+      ? "none"
+      : basket.isFull && recommendations.some((r) => !basket.has(r.id))
+        ? "limit"
+        : "has";
+
   // 카드를 끄는 동안 본문을 드롭 영역으로 덮는다 (피그마 drag-start ~ drag-full)
   const dropState = !drag.active
     ? null
@@ -106,6 +120,18 @@ export function AiPanel() {
         <IconButton icon="minus" size="sm" aria-label="AI 패널 접기" />
       </div>
       <div ref={setNodeRef} className="flex min-h-0 flex-1 flex-col gap-20 overflow-y-auto px-20 py-8">
+        {activeMemo && !dropState && (
+          <AiRecommendationSection
+            isExpanded={isRecommendationExpanded}
+            onExpandedChange={setIsRecommendationExpanded}
+            content={recommendationContent}
+            items={recommendations.map((r) => ({ ...r, isAdded: basket.has(r.id) }))}
+            onToggleItem={(id) => {
+              const item = recommendations.find((r) => r.id === id);
+              if (item) basket.toggle({ id: item.id, title: item.title });
+            }}
+          />
+        )}
         {dropState ? (
           <AiDropZone state={dropState} count={basket.memos.length} max={MAX_MEMOS} className="flex-1" />
         ) : run ? (
@@ -129,7 +155,8 @@ export function AiPanel() {
           </div>
         ) : (
           // 메모를 담기 시작하면 안내는 사라진다 (피그마 select-mode)
-          basket.memos.length === 0 && (
+          basket.memos.length === 0 &&
+          !activeMemo && (
             <div className="flex flex-col gap-4">
               <p className="text-label-md text-text-primary">메모를 골라 AI로 정리해 보세요</p>
               <Suspense fallback={<HintText isCardView={false} />}>

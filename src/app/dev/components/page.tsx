@@ -8,7 +8,11 @@ import { IconButton } from "@/components/base/IconButton";
 import { TagChip, tagColors } from "@/components/base/TagChip";
 import { TextField } from "@/components/base/TextField";
 import { Checkbox } from "@/components/base/Checkbox";
+import { AttachmentItem } from "@/components/composite/AttachmentItem";
 import { MemoCard } from "@/components/composite/MemoCard";
+import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
+import { SaveStatus } from "@/components/composite/SaveStatus";
+import { RecommendationDemo } from "./RecommendationDemo";
 import { MemoListItem } from "@/components/composite/MemoListItem";
 import { MemoTab } from "@/components/composite/MemoTab";
 import { RailItem } from "@/components/composite/RailItem";
@@ -338,6 +342,52 @@ export default function ComponentsPage() {
             {(["ready", "over", "duplicate", "full"] as const).map((state) => (
               <AiDropZone key={state} state={state} count={2} max={10} className="h-[240px]" />
             ))}
+          </div>
+        </Section>
+
+        <Section title="AiRecommendationSection">
+          <p className="text-body-md text-text-secondary">
+            접힘(has) · 펼침 has · limit · loading · none. 헤더를 눌러 펼치고 접기
+          </p>
+          <div className="grid grid-cols-3 items-start gap-16">
+            <RecommendationDemo content="has" defaultExpanded={false} />
+            <RecommendationDemo content="has" />
+            <RecommendationDemo content="limit" />
+            <RecommendationDemo content="loading" />
+            <RecommendationDemo content="none" />
+          </div>
+        </Section>
+
+        <Section title="SaveStatus · MemoMetaRow">
+          <div className="flex items-center gap-24">
+            <SaveStatus status="saving" />
+            <SaveStatus status="saved" />
+            <SaveStatus status="failed" />
+          </div>
+          <div className="flex flex-col gap-8">
+            <MemoMetaRow label="생성일" icon="clock" value="2026년 10월 8일 21:40" />
+            <MemoMetaRow type="tags" label="태그" icon="tag">
+              <TagChip label="개발 › 프론트엔드" color="violet" size="md" isRemovable />
+              <TagChip label="리서치" color="amber" size="md" isRemovable />
+            </MemoMetaRow>
+          </div>
+        </Section>
+
+        <Section title="AttachmentItem">
+          <div className="grid w-fit grid-cols-3 gap-12">
+            {(["image", "file"] as const).flatMap((type) =>
+              (["uploading", "done", "failed"] as const).map((status) => (
+                <AttachmentItem
+                  key={`${type}-${status}`}
+                  fileName="기말 리포트 자료.pdf"
+                  type={type}
+                  status={status}
+                  progress={45}
+                  detail={status === "failed" ? "업로드 실패 · 10MB 이하만 올릴 수 있어요" : "1.2MB"}
+                  className="w-[300px]"
+                />
+              )),
+            )}
           </div>
         </Section>
 

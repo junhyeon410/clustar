@@ -13,9 +13,17 @@ export type Memo = {
   title: string;
   body: string;
   tagIds: string[];
+  createdAt: string; // ISO 일시
   updatedAt: string; // ISO 날짜
-  fileCount: number;
-  imageCount: number;
+  attachments: Attachment[];
+};
+
+// 첨부 파일 (IN-05 이미지, IN-06 파일)
+export type Attachment = {
+  id: string;
+  name: string;
+  type: "image" | "file";
+  size: string; // 표시용 ("1.2MB")
 };
 
 export type User = {

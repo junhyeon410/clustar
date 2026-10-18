@@ -16,8 +16,8 @@ export default function MemoListPage() {
       const tag = tags.find((t) => t.id === tagId);
       return tag ? [{ label: getTagLabel(tag, tags), color: tag.color }] : [];
     }),
-    files: memo.fileCount,
-    images: memo.imageCount,
+    files: memo.attachments.filter((a) => a.type === "file").length,
+    images: memo.attachments.filter((a) => a.type === "image").length,
   }));
 
   return (
