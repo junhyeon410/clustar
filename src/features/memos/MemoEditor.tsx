@@ -2,10 +2,12 @@
 
 import { Fragment, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/base/Button";
 import { Divider } from "@/components/base/Divider";
 import { IconButton } from "@/components/base/IconButton";
 import { TagChip } from "@/components/base/TagChip";
 import { AttachmentItem } from "@/components/composite/AttachmentItem";
+import { Menu, MenuItem, MenuSeparator } from "@/components/composite/Menu";
 import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
 import { TagPicker, type TagPickerItem } from "@/components/composite/TagPicker";
@@ -14,7 +16,9 @@ import { Modal } from "@/components/feedback/Modal";
 import { showToast } from "@/components/feedback/Toast";
 import { IconChevronRight } from "@/components/icons/IconChevronRight";
 import { useActiveMemo } from "@/lib/active-memo";
+import { useAiBasket } from "@/lib/ai-basket";
 import { formatDateTime, getTagLabel, getTagPath } from "@/lib/data/memos";
+import { useShellUi } from "@/lib/shell-ui";
 import { getTagDepth, useTags } from "@/lib/tags-store";
 import type { Attachment, Tag } from "@/lib/types";
 
@@ -31,6 +35,7 @@ export type EditorMemo = {
   body: string;
   tagIds: string[];
   createdAt: string;
+  updatedAt?: string;
   attachments: Attachment[];
 };
 
@@ -57,6 +62,8 @@ function formatSize(bytes: number): string {
 
 type MemoEditorProps = {
   initial: EditorMemo;
+  // new: ME-01 메모 작성, detail: MD-01 메모 상세 (경로 앞 "전체 메모", 최종 수정, AI 정리·더보기)
+  variant?: "new" | "detail";
   // 새 메모는 아직 저장한 적이 없어 상태를 보여주지 않는다 (피그마 ME-01 empty)
   initialSaveStatus?: "saved" | "failed" | null;
   // 자동 저장 mock이 실패하게 한다 (?state=save-error). 다시 시도하면 성공한다
@@ -64,7 +71,16 @@ type MemoEditorProps = {
 };
 
 // ME-01 메모 작성 편집기 (피그마 editor 403:5464). MD-01 메모 상세도 같은 편집기를 쓴다
-export function MemoEditor({ initial, initialSaveStatus = null, failSaves = false }: MemoEditorProps) {
+export function MemoEditor({
+  initial,
+  variant = "new",
+  initialSaveStatus = null,
+  failSaves = false,
+}: MemoEditorProps) {
+  const isDetail = variant === "detail";
+  const basket = useAiBasket();
+  const { setIsAiPanelOpen } = useShellUi();
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const router = useRouter();
   const { tags, addTag } = useTags();
   const { setActiveMemo } = useActiveMemo();
@@ -174,7 +190,15 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
   }
 
   const firstTagPath = tagIds[0] ? getTagPath(tagIds[0], tags) : ["미분류"];
-  const breadcrumb = [...firstTagPath, title.trim() || "새로운 메모"];
+  const breadcrumb = [...(isDetail ? ["전체 메모"] : []), ...firstTagPath, title.trim() || "새로운 메모"];
+
+  // 이 메모로 AI 정리 (피그마 MD-01 ai-start): 이 메모를 AI 입력창에 담고 패널을 연다
+  function startAiWithThisMemo() {
+    if (initial.memoId && !basket.has(initial.memoId)) {
+      basket.toggle({ id: initial.memoId, title: title.trim() || "새로운 메모" });
+    }
+    setIsAiPanelOpen(true);
+  }
   const charCount = body.length;
 
   return (
@@ -190,7 +214,31 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
             </Fragment>
           ))}
         </nav>
-        {saveStatus && <SaveStatus status={saveStatus} onRetry={retrySave} />}
+        <div className="flex items-center gap-12">
+          {saveStatus && <SaveStatus status={saveStatus} onRetry={retrySave} />}
+          {isDetail && (
+            <>
+              <Button label="이 메모로 AI 정리" variant="secondary" icon="ai" onClick={startAiWithThisMemo} />
+              <Menu
+                open={isMoreMenuOpen}
+                onOpenChange={setIsMoreMenuOpen}
+                trigger={
+                  <IconButton
+                    icon="more"
+                    size="sm"
+                    aria-label="더보기"
+                    // 메뉴가 열려 있는 동안 눌린 상태 (피그마 more-menu)
+                    state={isMoreMenuOpen ? "selected" : "default"}
+                  />
+                }
+              >
+                <MenuItem label="태그 편집" icon="tag" onSelect={() => setIsTagPickerOpen(true)} />
+                <MenuSeparator />
+                <MenuItem label="메모 삭제" icon="trash" type="danger" onSelect={() => setIsDeleteConfirmOpen(true)} />
+              </Menu>
+            </>
+          )}
+        </div>
       </div>
       <Divider />
 
@@ -215,6 +263,9 @@ export function MemoEditor({ initial, initialSaveStatus = null, failSaves = fals
           />
           <div className="flex flex-col gap-8">
             <MemoMetaRow label="생성일" icon="clock" value={formatDateTime(initial.createdAt)} />
+            {isDetail && initial.updatedAt && (
+              <MemoMetaRow label="최종 수정" icon="clock" value={formatDateTime(initial.updatedAt)} />
+            )}
             <TagPicker
               open={isTagPickerOpen}
               onOpenChange={setIsTagPickerOpen}

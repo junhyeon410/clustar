@@ -14,7 +14,7 @@ export type Memo = {
   body: string;
   tagIds: string[];
   createdAt: string; // ISO 일시
-  updatedAt: string; // ISO 날짜
+  updatedAt: string; // ISO 일시
   attachments: Attachment[];
 };
 

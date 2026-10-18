@@ -45,7 +45,7 @@ export function getTagCounts(allMemos: Memo[], allTags: Tag[]): Record<string, n
 
 // "2026-10-08" → "10.08" (피그마 목록 날짜 표기)
 export function formatShortDate(iso: string): string {
-  const [, month, day] = iso.split("-");
+  const [, month, day] = iso.slice(0, 10).split("-");
   return `${month}.${day}`;
 }
 

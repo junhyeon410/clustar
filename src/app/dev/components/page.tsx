@@ -13,6 +13,7 @@ import { MemoCard } from "@/components/composite/MemoCard";
 import { MemoMetaRow } from "@/components/composite/MemoMetaRow";
 import { SaveStatus } from "@/components/composite/SaveStatus";
 import { RecommendationDemo } from "./RecommendationDemo";
+import { MenuDemo } from "./MenuDemo";
 import { ModalDemo } from "./ModalDemo";
 import { TagPickerDemo } from "./TagPickerDemo";
 import { MemoListItem } from "@/components/composite/MemoListItem";
@@ -24,6 +25,7 @@ import { MemoChip } from "@/components/ai/MemoChip";
 import { AiResultCard } from "@/components/ai/AiResultCard";
 import { InlineBanner } from "@/components/feedback/InlineBanner";
 import { Skeleton } from "@/components/feedback/Skeleton";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Toast } from "@/components/feedback/Toast";
 import { PromptInputDemo } from "./PromptInputDemo";
 import { SegmentedControlDemo } from "./SegmentedControlDemo";
@@ -436,6 +438,21 @@ export default function ComponentsPage() {
             <Skeleton type="list" />
             <Skeleton type="card" />
             <Skeleton type="text" />
+          </div>
+        </Section>
+
+        <Section title="Menu · MenuItem">
+          <p className="text-body-md text-text-secondary">⋯을 눌러 열기. 체크(단일 선택 현재 값) · 아이콘 없음 · 비활성 · 위험</p>
+          <MenuDemo />
+        </Section>
+
+        <Section title="EmptyState">
+          <div className="grid grid-cols-2 gap-16">
+            {(["no-memo", "no-search", "no-filter", "not-found"] as const).map((type) => (
+              <div key={type} className="flex justify-center rounded-lg border border-border-subtle">
+                <EmptyState type={type} />
+              </div>
+            ))}
           </div>
         </Section>
 
